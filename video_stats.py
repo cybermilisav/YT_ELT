@@ -29,12 +29,55 @@ def get_playlist_id():
 
         channel_playlistId = channel_items['contentDetails']['relatedPlaylists']['uploads']
 
-        print(channel_playlistId)
         return channel_playlistId
     
     except requests.exceptions.RequestException as error:
         raise error
+  
+def get_video_ids(playlistId):
     
+    video_ids = []
+    page_token = None
+    max_results = 1
+    base_url = f"https://youtube.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults={max_results}&playlistId={playlistId}&key={API_KEY}"
     
+    try:
+        while True:
+            
+            url = base_url
+            
+            if page_token:
+                url += f"&pageToken={page_token}"
+                
+            response = requests.get(url)
+            response.raise_for_status()
+            data = response.json()
+            
+            for item in data.get('items', []):
+                video_id = item['contentDetails']['videoId']
+                video_ids.append(video_id)
+                
+            # if data['items'][0]:
+            #     video_id = data['items'][0]['contentDetails']['videoId']
+            #     video_ids.append(video_id)
+                
+            # else:
+            #     video_ids.append([])
+                
+            page_token = data.get('nextPageToken')
+            
+            if not page_token:
+                break
+            
+            
+    except requests.exceptions.RequestException as error:
+        raise error
+                
+    return video_ids           
+                 
+  
 if __name__ == "__main__":
-    get_playlist_id()
+    playlistId = get_playlist_id()
+    print(get_video_ids(playlistId=playlistId))
+
+
