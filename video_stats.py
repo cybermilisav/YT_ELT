@@ -74,10 +74,13 @@ def get_video_ids(playlistId):
         raise error
                 
     return video_ids           
-                 
+
+def batch_list(video_id_list, batch_size):
+    for video_id in range(0, len(video_id_list), batch_size):
+        yield video_id_list[video_id: video_id + batch_size]             
   
 if __name__ == "__main__":
     playlistId = get_playlist_id()
-    print(get_video_ids(playlistId=playlistId))
+    get_video_ids(playlistId=playlistId)
 
 
